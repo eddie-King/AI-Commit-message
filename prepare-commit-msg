@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+
+# Git hook: prepare-commit-msg
+# Args:
+#   $1: Path to the temporary commit message file
+#   $2: Commit source (message, template, merge, squash, commit, etc.)
+#   $3: SHA1 hash (if applicable)
+
+set -euo pipefail
+
+# Determine repository root
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+
+# Run the AI commit generator to write into the commit message file.
+# Requires Python available on PATH and environment variables for API keys.
+if command -v python >/dev/null 2>&1; then
+  PYTHON_BIN=python
+elif command -v python3 >/dev/null 2>&1; then
+  PYTHON_BIN=python3
+else
+  echo "python not found in PATH. Skipping AI commit message."
+  exit 0
+fi
+
+"${PYTHON_BIN}" "${REPO_ROOT}/autoCommit.py" --provider auto --output-file "$1" || true
+
+exit 0
+
